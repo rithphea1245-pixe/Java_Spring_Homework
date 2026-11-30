@@ -20,19 +20,19 @@ public class DataInitialization {
             User user = new User();
             user.setFullName("Administrator");
             user.setUsername("admin");
-            user.setPassword("qwer");
+            user.setPassword("1234");
             user.setIsActive(true);
 
             User user2 = new User();
             user2.setFullName("Editor");
             user2.setUsername("editor");
-            user2.setPassword("qwer");
+            user2.setPassword("1234");
             user2.setIsActive(true);
 
             User user3 = new User();
             user3.setFullName("Chan Chhaya");
             user3.setUsername("chanchhaya");
-            user3.setPassword("qwer");
+            user3.setPassword("1234");
             user3.setIsActive(false);
 
             // 2. Invoke repository method
