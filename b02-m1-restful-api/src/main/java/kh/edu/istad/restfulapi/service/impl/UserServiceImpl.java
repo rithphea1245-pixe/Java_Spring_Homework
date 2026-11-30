@@ -2,10 +2,12 @@ package kh.edu.istad.restfulapi.service.impl;
 
 import kh.edu.istad.restfulapi.dto.UserCreateRequest;
 import kh.edu.istad.restfulapi.dto.UserResponse;
+import kh.edu.istad.restfulapi.mapper.UserMapper;
 import kh.edu.istad.restfulapi.model.User;
 import kh.edu.istad.restfulapi.repository.UserRepository;
 import kh.edu.istad.restfulapi.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,64 +17,51 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
 
     @Override
     public void deleteById(UUID id) {
-        // validate user ID
-        if (!userRepository.checkById(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "User not found!"
-            );
-        }
 
-        userRepository.deleteOne(id);
     }
 
 
     @Override
     public UserResponse create(UserCreateRequest userCreateRequest) {
-        // 1. Map data from dto to domain model
         User user = new User();
+        user.setFullName(userCreateRequest.fullName());
         user.setUsername(userCreateRequest.username());
         user.setPassword(userCreateRequest.password());
-        user.setFullName(userCreateRequest.fullName());
-
-        // 2. Manage system data
-        user.setId(UUID.randomUUID());
         user.setIsActive(true);
 
-        // TODO: write your business logic here
+        User savedUser = userRepository.save(user);
+        log.info("After saving user: {}", user.getId()); // @Slf4j
 
-        // 3. Save data
-        userRepository.insertOne(user);
-
-        // 4. Map data from domain model to dto
-        return new UserResponse(
-                user.getId(),
-                user.getFullName(),
-                user.getIsActive()
-        );
+        return userMapper.mapUserToUserResponse(savedUser);
     }
 
 
     @Override
     public List<UserResponse> getAll() {
-        return userRepository.selectAll()
+        return userRepository.findAll()
                 .stream()
-                .map(user -> new UserResponse(user.getId(),
-                        user.getFullName(),
-                        user.getIsActive()))
+                .map(userMapper::mapUserToUserResponse)
                 .toList();
     }
 
+
     @Override
-    public User getById(UUID id) {
-        return null;
+    public UserResponse getById(UUID id) {
+        return userRepository.findById(id)
+                .map(userMapper::mapUserToUserResponse)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
     }
 
 }
