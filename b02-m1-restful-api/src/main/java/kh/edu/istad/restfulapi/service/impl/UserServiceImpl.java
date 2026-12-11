@@ -20,6 +20,9 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+    // validate
+
+
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
@@ -53,21 +56,47 @@ public class UserServiceImpl implements UserService {
         log.info("After deleting user : {}", id);
     }
 
-    @Override
-    public UserResponse create(UserCreateRequest userCreateRequest) {
+//    @Override
+//    public UserResponse create(UserCreateRequest userCreateRequest) {
+//
+//        User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
+//        user.setIsActive(true);
+//        user.setFullName(userCreateRequest.fullName());
+//        user.setUsername(userCreateRequest.username());
+//        user.setPassword(userCreateRequest.password());
+//        user.setIsActive(true);
+//
+//        User savedUser = userRepository.save(user);
+//        log.info("After saving user : {}" , user.getId());
+//
+//        return userMapper.mapUserToUserResponse(savedUser);
+//    }
 
-        User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
-        user.setIsActive(true);
-        user.setFullName(userCreateRequest.fullName());
-        user.setUsername(userCreateRequest.username());
-        user.setPassword(userCreateRequest.password());
-        user.setIsActive(true);
+@Override
+public UserResponse create(UserCreateRequest userCreateRequest) {
 
-        User savedUser = userRepository.save(user);
-        log.info("After saving user : {}" , user.getId());
-
-        return userMapper.mapUserToUserResponse(savedUser);
+    // Validate username
+    if (userRepository.existsAllByUsername(userCreateRequest.username())) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Username already exists"
+        );
     }
+
+    // Mapping
+    User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
+
+    // Set default value
+    user.setIsActive(true);
+
+    // Save user
+    User savedUser = userRepository.save(user);
+
+    log.info("After saving user: {}", savedUser.getId());
+
+    // Return response
+    return userMapper.mapUserToUserResponse(savedUser);
+}
 
 
     @Override
